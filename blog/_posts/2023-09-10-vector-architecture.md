@@ -4,7 +4,7 @@ title:  "Vector architecture 101"
 date:   2023-09-10
 tags: ["computer architecture" ,"hardware", "SIMD", "SIMT", "vector architecture", "gpu"]
 excerpt: "Place excerpt here"
-hide: true
+published: false
 ---
 
 [GPUs are all the hype at the moment](https://stratechery.com/2023/nvidia-on-the-mountaintop/) and if you don't have access to a 1000 GPU cluster, you are considered [GPU-poor](https://www.semianalysis.com/p/google-gemini-eats-the-world-gemini). The surge is driven by a wide reception of [Large](https://openai.com/gpt-4) [Language](https://blog.google/technology/ai/google-palm-2-ai-large-language-model/) [Models](https://ai.meta.com/llama/) (LLMs). However, GPUs have existed for a while now and one thing that sits at the heart of GPUs is vector computation.  
