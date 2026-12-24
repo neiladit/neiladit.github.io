@@ -2,7 +2,7 @@
 layout: default
 ---
 
-![Neil at UC Berkeley](images/Neil_berkeley.jpg)
+![Neil by the ocean](images/Neil_ocean.jpg){: style="display: block; max-width: 520px; width: 100%; margin: 0 auto; border-radius: 4px;" }
 
 ## About
 
