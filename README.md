@@ -3,12 +3,12 @@
 
 (assumes prerequisites already installed)
 
-- Ensure the repo uses the correct Ruby for this project (recommended: `3.1.4`):
+- Ensure the repo uses the correct Ruby for this project (recommended: `3.4.4`):
 
 ```bash
 # set the repo-local Ruby (rbenv)
-rbenv local 3.1.4
-ruby -v   # should show 3.1.4
+rbenv local 3.4.4
+ruby -v   # should show 3.4.4
 ```
 
 - Install Bundler and gems, then build and serve:
@@ -42,12 +42,12 @@ echo 'eval "$(rbenv init - bash)"' >> ~/.bash_profile
 source ~/.bash_profile
 ```
 
-3. Install a supported Ruby and set it locally for the repo. `github-pages` in this repo requires Ruby < 4.0; use 3.1.4 for compatibility:
+3. Install a supported Ruby and set it locally for the repo. Use 3.4.4, because Cloudflare has it preinstalled, so deploys do not have to compile Ruby:
 
 ```bash
-rbenv install -s 3.1.4
-rbenv local 3.1.4
-ruby -v   # should show 3.1.4
+rbenv install -s 3.4.4
+rbenv local 3.4.4
+ruby -v   # should show 3.4.4
 ```
 
 4. Install Bundler and the gems from the `Gemfile`:
