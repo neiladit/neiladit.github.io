@@ -7,23 +7,21 @@ description: Weekend projects, born out of mild necessity.
 ---
 
 <style>
-.intro { margin: 0 0 24px; font-size: 20px; font-weight: 400; line-height: 1.4; letter-spacing: 0; }
-.projs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 24px; }
-.proj { display: block; border: 1px solid #d5d5d5; border-radius: 12px; overflow: hidden; }
+.intro { margin: 0 0 20px; font-size: 20px; font-weight: 400; line-height: 1.4; letter-spacing: 0; }
+.proj { display: flex; align-items: center; gap: 16px; padding: 16px 0; border-top: 1px solid #e8e8e8; }
+.proj:last-child { border-bottom: 1px solid #e8e8e8; }
 .proj, .proj:hover, .proj:visited { color: inherit; text-decoration: none; }
-.proj:hover { border-color: #14150f; }
-.proj p { margin: 0; padding: 14px 20px 16px; }
-.proj h2 { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; height: 130px; margin: 0; padding: 0 20px; font: 900 34px/.95 "Arial Black", Arial, sans-serif; letter-spacing: -.05em; }
-.fries { background: #ffcf24; color: #14150f; }
-.fries s { position: relative; display: inline-block; text-decoration: none; }
-.fries s::after { content: ""; position: absolute; left: -.06em; right: -.08em; top: .48em; height: .1em; background: #fff; transform: rotate(-3deg); }
+.proj svg { flex: none; width: 48px; height: 48px; border-radius: 10px; }
+.proj h2 { margin: 0; font-size: 18px; font-weight: 600; line-height: 1.35; color: #2a7ae2; }
+.proj:hover h2 { text-decoration: underline; }
+.proj p { margin: 0; color: #666; }
 </style>
 
 <h1 class="intro">Weekend projects, born out of mild necessity.</h1>
 
 <div class="projs">
 <a class="proj" href="/fries-dont-count/">
-<h2 class="fries"><span><s>Fries</s> </span><span>don’t count</span></h2>
-<p>Find restaurants with real vegetarian mains.</p>
+<svg viewBox="-30 -20 260 260" aria-hidden="true"><path fill="#ffcf24" d="M-30-20h260v260H-30z"/><path transform="rotate(-7 44 150)" fill="#fffbe8" d="M34 50h20V140h-20z"/><path transform="rotate(-4 72 150)" fill="#fff" d="M62 24h20V140h-20z"/><path transform="rotate(0 100 150)" fill="#ffe9a8" d="M90 40h20V140h-20z"/><path transform="rotate(4 128 150)" fill="#fff" d="M118 14h20V140h-20z"/><path transform="rotate(9 156 150)" fill="#fffbe8" d="M146 46h20V140h-20z"/><path fill="#14150f" d="M22 92Q100 142 178 92L160 214H40Z"/></svg>
+<div><h2>Fries Don’t Count</h2><p>Find restaurants with real vegetarian mains.</p></div>
 </a>
 </div>
