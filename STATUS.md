@@ -13,4 +13,4 @@ Only what the repo can't tell you. This repo is public, so nothing private goes 
 - Goal: something easy to say out loud, "go to neiladit.com and tap Side Projects".
 - Tone is nonchalant and low effort. "Projects" sounded academic.
 - A plain list: icon, name, one line. Colored banners and cards were tried and rejected for looking like an advertisement.
-- Teaching, Publications and Side Projects share the small underlined heading. Blog keeps its big title.
+- Teaching, Publications and Side Projects share the small underlined heading. Blog has no page heading, on purpose: it opens straight into the posts.
