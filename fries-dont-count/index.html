@@ -19,8 +19,9 @@ main.w{padding-top:26px}
 .ans h2{font:600 clamp(20px,3vw,28px)/1.35 Archivo,system-ui,sans-serif;letter-spacing:-.015em;margin:0}
 .ans h2 b{font-weight:750;font-variant-numeric:tabular-nums}
 .ans p{margin:4px 0 0;font-size:15px;color:var(--muted-foreground)}
-.city{appearance:none;field-sizing:content;font-weight:600;padding:0 20px 0 0;border:0;border-radius:0;border-bottom:2px solid;background:linear-gradient(45deg,transparent 50%,currentColor 50%) right 6px center/6px 6px no-repeat,linear-gradient(-45deg,transparent 50%,currentColor 50%) right 0 center/6px 6px no-repeat;max-width:100%}
-.city option{background:var(--background);color:var(--foreground);font-size:16px}
+/* phones size the picker's list from the select itself, so the big name is plain text with a 16px select lying invisibly over it */
+.city{position:relative;display:inline-block;font-weight:600;padding:0 20px 0 0;border-bottom:2px solid;background:linear-gradient(45deg,transparent 50%,currentColor 50%) right 6px center/6px 6px no-repeat,linear-gradient(-45deg,transparent 50%,currentColor 50%) right 0 center/6px 6px no-repeat;max-width:100%}
+.city select{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;appearance:none;opacity:0;font:400 16px/1.4 Archivo,system-ui,sans-serif;letter-spacing:0;cursor:pointer}.city option{background:var(--background);color:var(--foreground)}.city:has(:focus-visible){outline:3px solid var(--v);outline-offset:2px}
 .city:hover{color:var(--v)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips button{min-height:44px;font-size:15px;font-weight:500;background:var(--muted);border:0;border-radius:99px;padding:0 15px}
@@ -104,7 +105,7 @@ footer a{color:inherit}.by{font-size:15px;line-height:44px}.foot{flex:1 1 420px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style></head><body>
 <header class="hero"><div class="w"><h1><s>Fries</s> don’t count</h1></div></header>
-<main class="w"><div id="res"><section class="ans" id="an"><h2><b id="hc" aria-live="polite"></b> <span id="hs"></span> to eat in <select class="city" id="city" aria-label="City"><option value="sf">San Francisco</option><option value="seattle">Seattle</option><option value="vegas">Las Vegas</option></select></h2><p>Out of <span id="hv"></span> menus checked. Salads, sides and plain rice don’t count.</p><p id="ld" role="status" hidden></p></section>
+<main class="w"><div id="res"><section class="ans" id="an"><h2><b id="hc" aria-live="polite"></b> <span id="hs"></span> to eat in <span class="city"><span id="cn" aria-hidden="true">San Francisco</span><select id="city" aria-label="City"><option value="sf">San Francisco</option><option value="seattle">Seattle</option><option value="vegas">Las Vegas</option></select></span></h2><p>Out of <span id="hv"></span> menus checked. Salads, sides and plain rice don’t count.</p><p id="ld" role="status" hidden></p></section>
 <div class="bar"><input class="q" type="search" id="q" placeholder="Restaurant, dish or ingredient" aria-label="Search"><button type="button" id="fo" aria-haspopup="dialog">Filters</button></div><div id="tg"></div>
 <div class="sh" id="explore"><div class="srt" id="ls"><label><span class="pl"><select id="me" aria-label="Sort by"><option value="t">Mains</option><option value="sh">Veg share</option><option value="rt">Rating</option><option value="pr">Price</option></select></span></label><button type="button" id="ord"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="up" d="M9 3 5 7h3v7h2V7h3z"/><path class="dn" d="M16 17v-7h-2v7h-3l4 4 4-4z"/></svg></button></div><label class="srt" id="lc" hidden><span class="pl"><select id="cm" aria-label="Show"><option value="t">Number of mains</option><option value="sh">Share of mains</option></select></span></label><div class="vw" role="group" aria-label="View"><button type="button" data-w="l" aria-pressed="true">List</button><button type="button" data-w="c" aria-pressed="false">Chart</button><button type="button" data-w="m" aria-pressed="false">Map</button></div></div>
 <div id="l"></div>
@@ -159,11 +160,11 @@ $('me').querySelector('[value=rt]').disabled=!hasRt;if(!hasRt&&ME=='rt'){ME=$('m
 syncPr();draw()}
 // publish.py keeps San Francisco in the page and puts each other city in its own file, fetched the first time it is picked
 const LATER={"vegas": "vegas.json?v=547d355ce2", "seattle": "seattle.json?v=ceddbb9150"},GOT={};
-function goCity(c){const s=$('city'),ld=$('ld'),busy=b=>{$('an').classList.toggle('busy',b);$('fp').inert=b;ld.hidden=!b};
+function goCity(c){const s=$('city'),ld=$('ld'),show=()=>$('cn').textContent=s.selectedOptions[0].textContent,busy=b=>{$('an').classList.toggle('busy',b);$('fp').inert=b;ld.hidden=!b};show();
 if(!LATER[c]){busy(false);return initCity(c)}
 const name=[...s.options].find(o=>o.value==c).textContent;busy(true);ld.textContent=`Loading ${name}…`;
 (GOT[c]??=fetch(LATER[c]).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(a=>{R_ALL.push(...a);delete LATER[c]})).then(()=>{if(s.value==c)goCity(c)},()=>{delete GOT[c];if(s.value!=c)return;
-s.value=CI;busy(false);ld.hidden=false;ld.innerHTML=`${E(name)} couldn’t load.<button type="button">Try again</button>`;ld.lastChild.onclick=()=>{s.value=c;goCity(c)}})}
+s.value=CI;show();busy(false);ld.hidden=false;ld.innerHTML=`${E(name)} couldn’t load.<button type="button">Try again</button>`;ld.lastChild.onclick=()=>{s.value=c;goCity(c)}})}
 // a tray or party size is shown but isn't the price of one meal, so it stays out of the price filter and sort
 const cost=d=>{if(/group/.test(d[1]))return null;const m=String(d[1]).match(/\d+(\.\d+)?/);return m?+m[0]:null},pc=r=>Math.round(100*r.t/r.m),val=r=>CM=='sh'?pc(r):r.t;
 const med=a=>{a=[...a].sort((x,y)=>x-y);const h=a.length>>1;return a.length?a.length%2?a[h]:(a[h-1]+a[h])/2:0};
