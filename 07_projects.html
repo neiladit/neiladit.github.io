@@ -7,21 +7,17 @@ description: Things Neil Adit has built outside of work.
 ---
 
 <style>
-.proj { display: block; margin: 0 0 40px; color: inherit; }
-.proj:hover, .proj:visited { color: inherit; text-decoration: none; }
-.proj:hover h2 { text-decoration: underline; }
-.proj h2 { margin: 16px 0 4px; font-size: 24px; font-weight: 600; }
-.proj p { margin: 0 0 6px; }
-.proj .go { color: #2a7ae2; }
-.fries { background: #ffcf24; color: #14150f; border-radius: 8px; padding: 44px 28px; font: 900 clamp(38px, 10vw, 72px)/.95 "Arial Black", Arial, sans-serif; letter-spacing: -.05em; }
+.proj { display: block; max-width: 420px; margin: 0 0 32px; }
+.proj, .proj:hover, .proj:visited { color: inherit; text-decoration: none; }
+.proj:hover p { text-decoration: underline; }
+.proj p { margin: 10px 0 0; }
+.fries { margin: 0; background: #ffcf24; color: #14150f; border-radius: 8px; padding: 24px 22px; font: 900 34px/.95 "Arial Black", Arial, sans-serif; letter-spacing: -.05em; }
 .fries span { display: block; }
 .fries s { position: relative; display: inline-block; text-decoration: none; }
 .fries s::after { content: ""; position: absolute; left: -.06em; right: -.08em; top: .48em; height: .1em; background: #fff; transform: rotate(-3deg); }
 </style>
 
 <a class="proj" href="/fries-dont-count/">
-<div class="fries" aria-hidden="true"><span><s>Fries</s></span><span>don’t count</span></div>
-<h2>Fries Don’t Count</h2>
-<p>How much of a city can a vegetarian actually eat? I had an AI model read the menus of over 4,000 restaurants in San Francisco, Seattle and Las Vegas and count the real vegetarian mains. Filter by neighborhood, protein, price and more.</p>
-<p class="go">Find somewhere to eat →</p>
+<h2 class="fries"><span><s>Fries</s> </span><span>don’t count</span></h2>
+<p>Find restaurants with real vegetarian mains.</p>
 </a>
