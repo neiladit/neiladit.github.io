@@ -80,6 +80,7 @@ details.r>summary:hover .n b{text-decoration:underline;text-decoration-thickness
 .lbar{position:sticky;top:0;z-index:4;display:flex;justify-content:space-between;align-items:center;background:var(--background);border-bottom:1px solid var(--line);font-size:14px;color:var(--muted-foreground)}
 .lbar button{min-height:44px;font-weight:700;color:var(--v);background:none;border:0;padding:0}
 .x{padding:2px 0 22px}.x .meta{margin:0 0 12px;color:var(--muted-foreground);font-size:14px}.x .meta b{color:var(--foreground)}.x a{white-space:nowrap;color:var(--foreground);font-weight:600;text-underline-offset:3px}
+.x .why{color:var(--v)}.x .mt{margin:0 0 6px;font-weight:700}.ot{border-top:1px solid var(--line)}.ot summary{min-height:48px;line-height:48px;font-size:15px;font-weight:650;color:var(--v);list-style:none}.ot[open] summary{color:var(--muted-foreground)}
 .x ul{margin:0;padding:0;list-style:none}.x li{display:flex;gap:16px;justify-content:space-between;padding:9px 0;border-top:1px solid var(--line);font-weight:600}
 .x li>span:first-child{display:flex;min-width:0}.x li .mk{margin:4px 11px 0 0}.x li>span:last-child{flex:none;text-align:right;font-variant-numeric:tabular-nums}
 .x li small{display:block;color:var(--muted-foreground);font-size:14px;font-weight:400;line-height:1.4}.x li.no{color:var(--muted-foreground)}.x li.no .dn{text-decoration:line-through}
@@ -171,19 +172,29 @@ const med=a=>{a=[...a].sort((x,y)=>x-y);const h=a.length>>1;return a.length?a.le
 function fits(d){return d[2]<2&&!(F.egg&&'YP'.includes(d[4]||'Y'))&&!(F.dairy&&'YP'.includes(d[5]||'Y'))&&!(F.pm&&has(d,'mock meat'))&&plevel(d)>=(F.hp?2:F.mp?1:0)&&(!PR.size||[...PR].some(p=>has(d,p)))&&(!MX||cost(d)>0&&cost(d)<=MX)}
 // Search: ignores accents, and spaces or hyphens inside words ("jackfruit" finds "Jack fruit"). Each text is tidied once and kept.
 const tidy=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’‘]/g,"'").toLowerCase();
-let QT=()=>true;
-function mkQ(v){const q=tidy(v).trim(),z=q.replace(/[^\p{L}\p{N}]/gu,'');if(!q)return null;
+// Other names for the same food, so either word finds both
+const SAME=[['cactus','nopal','nopales','nopalito','nopalitos'],['eggplant','aubergine','brinjal','baingan','berenjena','nasu'],['garbanzo bean','chickpea','garbanzo','chana','channa','chole'],['okra','bhindi'],['cauliflower','gobi','gobhi'],['zucchini','courgette','calabacita'],['spinach','palak','espinaca'],['lentil','dal','daal','dahl'],['tofu','bean curd','beancurd'],['mushroom','hongo','champinon'],['scallion','green onion','spring onion'],['cilantro','coriander'],['seitan','wheat gluten'],['squash blossom','flor de calabaza'],['huitlacoche','cuitlacoche']];
+// QT matches a dish by the typed words or another name for them, QL by the typed words only
+let QT=()=>true,QL=QT;
+function mkL(v){const q=tidy(v).trim(),z=q.replace(/[^\p{L}\p{N}]/gu,'');if(!q)return null;
 const re=z.length>4?new RegExp('(?<![\\p{L}\\p{N}])'+[...z].join("[\\s'-]*"),'u'):null;return s=>s.includes(q)||!!re&&re.test(s)}
+function mkQ(v){const q=tidy(v).trim();if(!q)return null;const L=[mkL(q)];
+SAME.forEach(g=>{const w=g.find(x=>new RegExp('(?<![\\p{L}\\p{N}])'+x+'(e?s)?(?![\\p{L}\\p{N}])','u').test(q));if(!w)return;
+g.filter(x=>x!=w).forEach(x=>{const [a,b]=q.split(new RegExp(w+'(?:e?s)?(?![\\p{L}\\p{N}])','u')).map(y=>y.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')),re=new RegExp((/^[\p{L}\p{N}]/u.test(a||x)?'(?<![\\p{L}\\p{N}])':'')+a+x+'(e?s)?(?![\\p{L}\\p{N}])'+(b||''),'u');L.push(s=>re.test(s))})});
+const f=s=>L.some(m=>m(s));f.typed=L[0];return f}
 const nm=d=>d.qn??=tidy(d[0]),full=d=>d.qf??=tidy([d[0],d[3],d[11],d[12]].filter(Boolean).join(' ; '));
 const hitD=d=>QT(nm(d))||d[2]<2&&QT(full(d)),hitS=d=>fits(d)&&!(F.strict&&d[2])&&QT(full(d));
 const about=r=>r.qa??=tidy([r.n,r.k,r.c,r.h,...(r.g||[])].filter(Boolean).join(' ; '));
+// what in the dish matched, when its name doesn't say it in the reader's own words: 'cactus' for "Nopales con huevo"
+const got=d=>{if(QL(nm(d)))return'';const I=[...prot(d),...(d[12]||'').split(', ')].filter(Boolean),f=m=>I.find(x=>m(tidy(x)));return f(QL)||(QT(nm(d))?$('q').value.trim().toLowerCase():f(QT)||'')};
+const byName=r=>!$('q').value.trim()||QL(about(r));
 // the dish that made a place match, when its own name or cuisine doesn't
-function why(r){if(!$('q').value.trim()||QT(about(r)))return'';const ok=d=>fits(d)&&!(F.strict&&d[2]),m=r.d.filter(hitD),a=m.filter(ok),s=(r.st||[]).filter(hitS),d=a[0]||s[0]||m[0];if(!d)return'';
-const w=QT(nm(d))?'':[...prot(d),...(d[12]||'').split(', ')].find(x=>x&&QT(tidy(x))),n=(a.length?a:m).length+s.length-1;
+function why(r){if(byName(r))return'';const ok=d=>fits(d)&&!(F.strict&&d[2]),m=r.d.filter(hitD),a=m.filter(ok),s=(r.st||[]).filter(hitS),d=a[0]||s[0]||m[0];if(!d)return'';
+const w=got(d),n=(a.length?a:m).length+s.length-1;
 return d[0]+(w?` (${w})`:'')+(!a.length&&s.length?', starter':d[2]==2?', probably has meat':'')+(n>0?` + ${n} more`:'')}
 function showPick(i,scroll){PK=i;if(lastU.length&&VW=='c')chart(lastU);if(PK<0){$('pk').innerHTML='';return}const r=R[PK];$('pk').innerHTML=`<div class="hd"><b>${E(r.n)}</b><button type="button" class="cl" aria-label="Close">✕</button></div><div class="x"></div>`;fill($('pk'),PK);$('pk').querySelector('.cl').onclick=()=>showPick(-1);if(scroll)$('pk').scrollIntoView({block:'nearest',behavior:'smooth'})}
 function draw(){const st=!F.strict,q=mkQ($('q').value),minT=F.five?5:1;
-QT=q||(()=>true);R.forEach(r=>{r.a=r.d.filter(d=>d[2]==0&&fits(d)).length;r.s=st?r.d.filter(d=>d[2]==1&&fits(d)).length:0;r.t=r.a+r.s;const c=r.d.filter(d=>fits(d)&&(d[2]==0||st)).map(cost).filter(x=>x>0);r.c$=c.length?med(c):null});
+QT=q||(()=>true);QL=q?q.typed:QT;R.forEach(r=>{r.a=r.d.filter(d=>d[2]==0&&fits(d)).length;r.s=st?r.d.filter(d=>d[2]==1&&fits(d)).length:0;r.t=r.a+r.s;const c=r.d.filter(d=>fits(d)&&(d[2]==0||st)).map(cost).filter(x=>x>0);r.c$=c.length?med(c):null});
 const V=R.filter(r=>(!KI.size||KI.has(r.k))&&(!NH.size||(r.g||[]).some(g=>NH.has(g)))&&(!q||q(about(r))||r.d.some(hitD)||(r.st||[]).some(hitS)));
 const RAVG=(()=>{const x=R.filter(r=>r.rt&&(r.rc||0)>=10);return x.length?x.reduce((a,r)=>a+r.rt,0)/x.length:4.36})(),rScore=r=>((r.rc||0)*r.rt+100*RAVG)/((r.rc||0)+100);
 const surv=V.filter(r=>r.t>=minT&&(!F.r45||(r.rt&&r.rt>=4.5&&(r.rc||0)>=50)));
@@ -206,9 +217,12 @@ document.querySelectorAll('#l details.r').forEach(e=>e.ontoggle=()=>{if(e.open&&
 if(VW=='m')pins(L);
 if(PK>=0)showPick(U.includes(R[PK])?PK:-1)}
 function fill(e,idx){const r=R[idx??e.dataset.i],sq=$('q').value.trim(),hd=d=>sq&&hitD(d)?1:0,S=sq?(r.st||[]).filter(hitS):[],yn=(v,w)=>v=='Y'?w:v=='P'?'probably '+w:v=='O'?w+' optional':'';
-const row=d=>`<li class="${fits(d)&&(d[2]==0||!F.strict)?'':'no'}"><span><i class="mk${d[2]==2?' z':''}"></i><span><span class="dn">${E(d[0])}</span><small>${[d[2]==2?(d[9]?'Menu names '+E(d[6])+', not counted':`Probably has meat${d[10]>=0?` (${d[10]}% chance)`:''}, not counted`):'',d[8]?'Can be made vegetarian'+(d[7]?': '+E(d[7]):''):'',E(d[3]),d[2]<2&&d[11]?E(d[11]):'',yn(d[4],'egg')&&!d[3].includes('egg')?yn(d[4],'egg'):'',yn(d[5],'dairy'),d[2]==1?(d[6]?'could have '+E(d[6]):d[10]>=0&&d[10]<80?'probably vegetarian':'menu is unclear'):''].filter(Boolean).join(' · ')}</small></span></span><span>${d[1]?'$'+E(d[1]).replace(' for a group','<small>for a group</small>'):''}</span></li>`;
+const row=(d,st)=>`<li class="${fits(d)&&(d[2]==0||!F.strict)?'':'no'}"><span><i class="mk${d[2]==2?' z':''}"></i><span><span class="dn">${E(d[0])}</span>${sq&&hd(d)&&got(d)?`<small class="why">with ${E(got(d))}</small>`:''}<small>${[st===true?'starter, not counted as a main':'',d[2]==2?(d[9]?'Menu names '+E(d[6])+', not counted':`Probably has meat${d[10]>=0?` (${d[10]}% chance)`:''}, not counted`):'',d[8]?'Can be made vegetarian'+(d[7]?': '+E(d[7]):''):'',E(d[3]),d[2]<2&&d[11]?E(d[11]):'',yn(d[4],'egg')&&!d[3].includes('egg')?yn(d[4],'egg'):'',yn(d[5],'dairy'),d[2]==1?(d[6]?'could have '+E(d[6]):d[10]>=0&&d[10]<80?'probably vegetarian':'menu is unclear'):''].filter(Boolean).join(' · ')}</small></span></span><span>${d[1]?'$'+E(d[1]).replace(' for a group','<small>for a group</small>'):''}</span></li>`;
 const Q=R.filter(x=>x.k==r.k),bits=[`<b>${r.t} of ${r.m}</b> mains (${pc(r)}%)`,...(r.rt?[`<b>★ ${r.rt.toFixed(1)}</b> (${(r.rc||0).toLocaleString()})`]:[]),...(r.c$?[`<b>$${r.c$.toFixed(2).replace('.00','')}</b> typical`]:[]),...(Q.length>2?[`#${1+Q.filter(x=>x.t>r.t).length} of ${Q.length} in ${E(r.k)}`]:[])];
-e.querySelector('.x').innerHTML=`<p class="meta">${bits.join(' · ')}<br>${E(r.c||r.k)}${r.loc>1?` · ${r.loc} locations`:''}${r.h?' · '+E(r.h):''}${r.p?' · partial menu':''}${r.u?` · <a href="${E(r.u)}" target="_blank" rel="noopener">menu ↗</a>`:''}${r.gm?` · <a href="${E(r.gm)}" target="_blank" rel="noopener">maps ↗</a>`:''}</p>${S.length?`<p class="meta"><b>Matching starters</b> · not counted as mains</p><ul>${S.map(row).join('')}</ul><p class="meta"><b>Mains</b></p>`:''}<ul>${[...r.d].sort((a,b)=>hd(b)-hd(a)||(fits(b)&&!(F.strict&&b[2]))-(fits(a)&&!(F.strict&&a[2]))||a[2]-b[2]).map(row).join('')||'<li>Every main has meat or fish.</li>'}</ul>`}
+const all=[...r.d].sort((a,b)=>hd(b)-hd(a)||(fits(b)&&!(F.strict&&b[2]))-(fits(a)&&!(F.strict&&a[2]))||a[2]-b[2]),M=all.filter(d=>hd(d)),rest=all.filter(d=>!hd(d)),ul=a=>`<ul>${a.map(d=>row(d)).join('')||'<li>Every main has meat or fish.</li>'}</ul>`;
+// searching for a dish or ingredient: matches first, the rest folded. Searching for the place itself: everything
+const list=byName(r)||!M.length&&!S.length?ul(all):`<p class="mt">Matches for “${E($('q').value.trim())}”</p><ul>${M.map(d=>row(d)).join('')}${S.map(d=>row(d,true)).join('')}</ul>${rest.length?`<details class="ot"><summary>Show ${rest.length} other main${rest.length==1?'':'s'}</summary>${ul(rest)}</details>`:''}`;
+e.querySelector('.x').innerHTML=`<p class="meta">${bits.join(' · ')}<br>${E(r.c||r.k)}${r.loc>1?` · ${r.loc} locations`:''}${r.h?' · '+E(r.h):''}${r.p?' · partial menu':''}${r.u?` · <a href="${E(r.u)}" target="_blank" rel="noopener">menu ↗</a>`:''}${r.gm?` · <a href="${E(r.gm)}" target="_blank" rel="noopener">maps ↗</a>`:''}</p>${list}`}
 function chart(V){const G={};V.forEach(r=>(G[r.k]=G[r.k]||[]).push(r));let A=Object.entries(G);const few=A.filter(x=>x[1].length<3);if(A.length>6&&few.length>1){A=A.filter(x=>x[1].length>2);A.push(['Everything else',few.flatMap(x=>x[1])])}
 A=A.map(([k,v])=>[k,v,med(v.map(val))]).sort((a,b)=>(a[0]=='Everything else')-(b[0]=='Everything else')||b[2]-a[2]);
 const hit=CK&&A.find(a=>a[0]==CK);if(CK&&!hit)CK='';
