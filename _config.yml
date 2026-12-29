@@ -53,3 +53,7 @@ paginate_path: /blog/page:num
 #   - vendor/cache/
 #   - vendor/gems/
 #   - vendor/ruby/
+
+# Cloudflare Pages redirects; Jekyll skips files starting with _ unless listed
+include:
+  - _redirects
