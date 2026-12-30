@@ -46,6 +46,7 @@ paginate_path: /blog/page:num
 # The following items will not be processed, by default. Create a custom list
 # to override the default setting.
 exclude:
+  - README.md
   - STATUS.md
   - Gemfile
   - Gemfile.lock
