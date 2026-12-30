@@ -13,7 +13,7 @@ button,select,summary{cursor:pointer}
 .w{max-width:1040px;margin:0 auto;padding:0 20px}
 .hero{background:var(--fry);color:var(--ink)}
 h1{font:800 24px/1 var(--wide);font-stretch:114%;letter-spacing:-.03em;margin:0;padding:15px 0}
-.hero .w{display:flex;align-items:center;gap:14px}.hero h1{flex:none}.hero p{margin:0;font-size:14px;line-height:1.25;color:#14140f;text-wrap:balance}@media(max-width:560px){.hero p{font-size:12px}.hero p span{display:none}}
+.hero .w{padding-top:14px;padding-bottom:13px}.hero h1{padding:0}.hero p{margin:7px 0 0;font-size:14px;line-height:1.25;color:#14140f}
 h1 s{text-decoration:none;position:relative;display:inline-block}
 h1 s:after{content:'';position:absolute;left:-.1em;right:-.1em;top:.48em;height:.11em;background:#fff;transform:rotate(-4deg)}
 main.w{padding-top:26px}
@@ -106,7 +106,7 @@ footer a{color:inherit}.by{font-size:15px;line-height:44px}.foot{flex:1 1 420px}
 @media(max-width:640px){.n b,.n small{white-space:normal;overflow-wrap:anywhere}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style></head><body>
-<header class="hero"><div class="w"><h1><s>Fries</s> don’t count</h1><p>Find vegetarian &amp; vegan mains<span> at restaurants</span></p></div></header>
+<header class="hero"><div class="w"><h1><s>Fries</s> don’t count</h1><p>Find vegetarian &amp; vegan mains at restaurants</p></div></header>
 <main class="w"><div id="res"><section class="ans" id="an"><h2><b id="hc" aria-live="polite"></b> <span id="hs"></span> to eat in <span class="city"><span id="cn" aria-hidden="true">San Francisco</span><select id="city" aria-label="City"><option value="sf">San Francisco</option><option value="seattle">Seattle</option><option value="vegas">Las Vegas</option></select></span></h2><p>Out of <span id="hv"></span> menus checked. Salads, sides and plain rice don’t count.</p><p id="ld" role="status" hidden></p></section>
 <div class="bar"><input class="q" type="search" id="q" placeholder="Restaurant, dish or ingredient" aria-label="Search"><button type="button" id="fo" aria-haspopup="dialog">Filters</button></div><div id="tg"></div>
 <div class="sh" id="explore"><div class="srt" id="ls"><label><span class="pl"><select id="me" aria-label="Sort by"><option value="t">Mains</option><option value="sh">Veg share</option><option value="rt">Rating</option><option value="pr">Price</option></select></span></label><button type="button" id="ord"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="up" d="M9 3 5 7h3v7h2V7h3z"/><path class="dn" d="M16 17v-7h-2v7h-3l4 4 4-4z"/></svg></button></div><label class="srt" id="lc" hidden><span class="pl"><select id="cm" aria-label="Show"><option value="t">Number of mains</option><option value="sh">Share of mains</option></select></span></label><div class="vw" role="group" aria-label="View"><button type="button" data-w="l" aria-pressed="true">List</button><button type="button" data-w="c" aria-pressed="false">Chart</button><button type="button" data-w="m" aria-pressed="false">Map</button></div></div>
@@ -161,7 +161,7 @@ const hasRt=R.some(r=>r.rt);const r45b=document.querySelector('.chips [data-k="r
 $('me').querySelector('[value=rt]').disabled=!hasRt;if(!hasRt&&ME=='rt'){ME=$('me').value='t';OR='hi'}setOrd();
 syncPr();draw()}
 // publish.py keeps San Francisco in the page and puts each other city in its own file, fetched the first time it is picked
-const LATER={"vegas": "vegas.json?v=b0cac9233b", "seattle": "seattle.json?v=38b4be6ed0"},GOT={};
+const LATER={"vegas": "vegas.json?v=8bd2ba47ef", "seattle": "seattle.json?v=829988bf5d"},GOT={};
 // the trip page (see publish.py) opens this same page with more cities: [[id, name, file]]
 (window.MORE||[]).forEach(([c,name,file])=>{LATER[c]=file;$('city').add(new Option(name,c))});
 function goCity(c){const s=$('city'),ld=$('ld'),show=()=>$('cn').textContent=s.selectedOptions[0].textContent,busy=b=>{$('an').classList.toggle('busy',b);$('fp').inert=b;ld.hidden=!b};show();
